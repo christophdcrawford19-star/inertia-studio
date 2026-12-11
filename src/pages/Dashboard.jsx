@@ -1,128 +1,225 @@
 
 import {
-  Wallet,
-  TrendingDown,
-  TrendingUp,
-  Clock,
   Plus,
+  Wallet,
+  Banknote,
+  Clock,
+  CalendarDays,
 } from 'lucide-react'
 
 import { Link } from 'react-router-dom'
-import StatCard from '../components/dashboard/StatCard'
+
+import useBookings from '../hooks/useBookings'
+
 import { formatCurrency } from '../lib/formatCurrency'
-import RevenueChart from '../components/dashboard/RevenueChart'
+import { getDashboardAnalytics } from '../lib/dashboardAnalytics'
+
+import QuickActions from '../components/dashboard/QuickActions'
 import UpcomingBookings from '../components/dashboard/UpcomingBookings'
 import EquipmentGoals from '../components/dashboard/EquipmentGoals'
-import RecentTransactions from '../components/dashboard/RecentTransactions'
-import QuickActions from '../components/dashboard/QuickActions'
+import ProductionOverview from '../components/dashboard/ProductionOverview'
+import DeliveryDeadlines from '../components/dashboard/DeliveryDeadlines'
+
+function DashboardStat({
+  title,
+  value,
+  description,
+  icon: Icon,
+  color = 'text-white',
+}) {
+  return (
+    <div className="min-w-0 rounded-xl border border-neutral-800 bg-[#161616] p-4 md:p-5">
+
+      <div className="flex items-center justify-between gap-2">
+
+        <p className="text-xs text-neutral-400 sm:text-sm">
+          {title}
+        </p>
+
+        <Icon
+          size={19}
+          className="shrink-0 text-neutral-500"
+        />
+
+      </div>
+
+      <p className={`mt-4 break-words text-xl font-semibold tracking-tight md:text-2xl ${color}`}>
+        {value}
+      </p>
+
+      <p className="mt-2 text-xs text-neutral-500">
+        {description}
+      </p>
+
+    </div>
+  )
+}
 
 export default function Dashboard() {
+  const { bookings } = useBookings()
 
-  // Temporary sample data
-  const revenue = 185000
-  const expenses = 42000
-  const outstanding = 35000
-  const profit = revenue - expenses
+  const analytics = getDashboardAnalytics(bookings)
+
+  const currentDate = new Date().toLocaleDateString(
+    'en-GB',
+    {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }
+  )
 
   const stats = [
     {
-      title: 'Total Revenue',
-      value: formatCurrency(revenue),
-      description: 'Income received this month',
+      title: 'Total Booking Value',
+      value: formatCurrency(
+        analytics.totalBookingValue
+      ),
+      description: 'All non-cancelled bookings',
       icon: Wallet,
     },
     {
-      title: 'Total Expenses',
-      value: formatCurrency(expenses),
-      description: 'Business expenses this month',
-      icon: TrendingDown,
-    },
-    {
-      title: 'Net Profit',
-      value: formatCurrency(profit),
-      description: 'Revenue minus expenses',
-      icon: TrendingUp,
-      valueColor: 'text-emerald-400',
+      title: 'Payments Received',
+      value: formatCurrency(
+        analytics.totalReceived
+      ),
+      description: 'Recorded booking payments',
+      icon: Banknote,
+      color: 'text-emerald-400',
     },
     {
       title: 'Outstanding Payments',
-      value: formatCurrency(outstanding),
-      description: 'Payments awaiting collection',
+      value: formatCurrency(
+        analytics.totalOutstanding
+      ),
+      description: 'Remaining client balances',
       icon: Clock,
-      valueColor: 'text-amber-400',
+      color: 'text-amber-400',
+    },
+    {
+      title: 'Upcoming Sessions',
+      value: analytics.upcomingBookings.length,
+      description: 'Confirmed and pending sessions',
+      icon: CalendarDays,
     },
   ]
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-6">
 
       {/* Dashboard heading */}
       <div className="flex flex-wrap items-center justify-between gap-4">
 
         <div>
-          <p className="mb-2 text-sm text-neutral-500">
-            {new Date().toLocaleDateString('en-GB', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })}
+
+          <p className="mb-2 text-xs text-neutral-500">
+            {currentDate}
           </p>
 
           <h1 className="text-3xl font-semibold tracking-tight">
-            Welcome back.
+            Dashboard
           </h1>
 
           <p className="mt-2 text-sm text-neutral-400">
-            Here's what's happening with your business.
+            Your photography business at a glance.
           </p>
+
         </div>
 
         <Link
           to="/bookings?action=new"
-          className="flex items-center gap-2 rounded-lg bg-white px-4 py-3 text-sm font-medium text-black transition-colors hover:bg-neutral-200"
+          className="flex items-center gap-2 rounded-lg bg-white px-4 py-3 text-sm font-medium text-black hover:bg-neutral-200"
         >
+
           <Plus size={18} />
+
           New Booking
+
         </Link>
 
       </div>
 
-      {/* Financial overview */}
-      <section>
+      {/* Live booking statistics */}
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
 
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-medium">
-            Financial Overview
-          </h2>
+        {stats.map((stat) => (
+          <DashboardStat
+            key={stat.title}
+            {...stat}
+          />
+        ))}
 
-          <span className="text-xs text-neutral-500">
-            This month · GYD
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map((stat) => (
-            <StatCard key={stat.title} {...stat} />
-          ))}
-        </div>
-
-      </section>
+      </div>
 
       {/* Quick actions */}
       <QuickActions />
 
-      {/* Financial analytics */}
-      <RevenueChart />
+      {/* Scheduling and production */}
+      <div className="grid gap-5 xl:grid-cols-2">
 
-      {/* Bookings and equipment goals */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <UpcomingBookings />
-        <EquipmentGoals />
+        <UpcomingBookings
+          bookings={analytics.upcomingBookings}
+        />
+
+        <ProductionOverview
+          workflow={analytics.workflow}
+        />
+
       </div>
 
-      {/* Recent transactions */}
-      <RecentTransactions />
+      {/* Deadlines and equipment */}
+      <div className="grid gap-5 xl:grid-cols-2">
+
+        <DeliveryDeadlines
+          deadlines={analytics.deliveryDeadlines}
+        />
+
+        <div className="min-w-0 space-y-2">
+
+          <EquipmentGoals />
+
+          <p className="text-xs text-neutral-500">
+            Preview data — equipment tracking
+            will be connected in a later phase.
+          </p>
+
+        </div>
+
+      </div>
+
+      {/* Financial module placeholder */}
+      <section className="rounded-xl border border-dashed border-neutral-800 bg-[#161616] p-6">
+
+        <div className="flex items-start gap-4">
+
+          <div className="rounded-lg bg-neutral-800 p-3">
+
+            <Wallet
+              size={22}
+              className="text-neutral-400"
+            />
+
+          </div>
+
+          <div>
+
+            <h2 className="font-semibold">
+              Financial Overview
+            </h2>
+
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-500">
+              Revenue trends, expenses, net profit
+              and recent transactions will appear
+              here once the financial management
+              module is connected.
+            </p>
+
+          </div>
+
+        </div>
+
+      </section>
 
     </div>
   )

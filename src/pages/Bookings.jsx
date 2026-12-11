@@ -73,7 +73,22 @@ export default function Bookings() {
   const [editingBooking, setEditingBooking] = useState(null)
   const [error, setError] = useState('')
 
-  const [view, setView] = useState('cards')
+  const requestedView = searchParams.get('view')
+
+const view = ['cards', 'calendar', 'workflow']
+  .includes(requestedView)
+    ? requestedView
+    : 'cards'
+
+function setView(nextView) {
+  setSearchParams((previous) => {
+    const params = new URLSearchParams(previous)
+
+    params.set('view', nextView)
+
+    return params
+  })
+}
   const [defaultDate, setDefaultDate] = useState('')
 
   const showForm =
@@ -179,17 +194,31 @@ export default function Bookings() {
       )
     })
 
-  function openForm(date = '') {
-    setEditingBooking(null)
-    setDefaultDate(date)
-    setSearchParams({ action: 'new' })
-  }
+ function openForm(date = '') {
+  setEditingBooking(null)
+  setDefaultDate(date)
 
-  function closeForm() {
-    setEditingBooking(null)
-    setDefaultDate('')
-    setSearchParams({}, { replace: true })
-  }
+  setSearchParams((previous) => {
+    const params = new URLSearchParams(previous)
+
+    params.set('action', 'new')
+
+    return params
+  })
+}
+
+function closeForm() {
+  setEditingBooking(null)
+  setDefaultDate('')
+
+  setSearchParams((previous) => {
+    const params = new URLSearchParams(previous)
+
+    params.delete('action')
+
+    return params
+  }, { replace: true })
+}
 
   function handleEdit(booking) {
     setEditingBooking(booking)

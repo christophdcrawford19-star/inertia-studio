@@ -10,6 +10,8 @@ import {
 
 import { STORAGE_KEYS } from '../lib/constants'
 
+const BOOKING_EVENT = 'inertia-bookings-updated'
+
 export default function useBookings() {
   const [bookings, setBookings] = useState(getBookings)
 
@@ -17,38 +19,75 @@ export default function useBookings() {
     setBookings(getBookings())
   }
 
+  function notifyChange() {
+    refreshBookings()
+
+    window.dispatchEvent(
+      new Event(BOOKING_EVENT)
+    )
+  }
+
   function addBooking(data) {
     const booking = createBooking(data)
-    refreshBookings()
+
+    notifyChange()
+
     return booking
   }
 
   function editBooking(id, updates) {
     const booking = updateBooking(id, updates)
-    refreshBookings()
+
+    notifyChange()
+
     return booking
   }
 
   function removeBooking(id) {
     deleteBooking(id)
-    refreshBookings()
+
+    notifyChange()
   }
 
   useEffect(() => {
+
     function handleStorage(event) {
-      if (event.key === STORAGE_KEYS.BOOKINGS) {
+      if (
+        event.key === STORAGE_KEYS.BOOKINGS ||
+        event.key === null
+      ) {
         setBookings(getBookings())
       }
     }
 
-    window.addEventListener('storage', handleStorage)
+    function handleBookingUpdate() {
+      setBookings(getBookings())
+    }
+
+    window.addEventListener(
+      'storage',
+      handleStorage
+    )
+
+    window.addEventListener(
+      BOOKING_EVENT,
+      handleBookingUpdate
+    )
 
     return () => {
+
       window.removeEventListener(
         'storage',
         handleStorage
       )
+
+      window.removeEventListener(
+        BOOKING_EVENT,
+        handleBookingUpdate
+      )
+
     }
+
   }, [])
 
   return {
