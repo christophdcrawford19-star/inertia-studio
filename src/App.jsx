@@ -1,4 +1,4 @@
-
+import Bookings from './pages/Bookings'
 import {
   BrowserRouter,
   Routes,
@@ -31,8 +31,7 @@ function App() {
 
           <Route index element={<Dashboard />} />
 
-          <Route path="bookings"
-            element={<Placeholder title="Bookings" />} />
+          <Route path="bookings" element={<Bookings />} />
 
           <Route path="clients"
             element={<Placeholder title="Clients" />} />
