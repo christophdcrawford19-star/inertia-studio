@@ -9,6 +9,7 @@ import {
   CheckCircle,
   Search,
   LayoutGrid,
+  Columns3,
 } from 'lucide-react'
 
 import { useSearchParams } from 'react-router-dom'
@@ -17,14 +18,16 @@ import useBookings from '../hooks/useBookings'
 import BookingForm from '../components/bookings/BookingForm'
 import BookingCard from '../components/bookings/BookingCard'
 import BookingCalendar from '../components/bookings/BookingCalendar'
+import BookingWorkflow from '../components/bookings/BookingWorkflow'
 
 import {
   BOOKING_STATUSES,
   PHOTOGRAPHY_CATEGORIES,
+  WORKFLOW_STATUSES,
 } from '../lib/constants'
 
 const filterClass =
-  'rounded-lg border border-neutral-800 bg-[#161616] px-3 py-3 text-sm text-neutral-300 outline-none focus:border-neutral-500'
+  'min-w-0 rounded-lg border border-neutral-800 bg-[#161616] px-3 py-3 text-sm text-neutral-300 outline-none focus:border-neutral-500'
 
 function SummaryCard({ title, value, icon: Icon }) {
   return (
@@ -106,6 +109,24 @@ export default function Bookings() {
     },
   ]
 
+  const views = [
+    {
+      id: 'cards',
+      label: 'Cards',
+      icon: LayoutGrid,
+    },
+    {
+      id: 'calendar',
+      label: 'Calendar',
+      icon: CalendarDays,
+    },
+    {
+      id: 'workflow',
+      label: 'Workflow',
+      icon: Columns3,
+    },
+  ]
+
   const filteredBookings = bookings
     .filter((booking) => {
 
@@ -184,6 +205,35 @@ export default function Bookings() {
     closeForm()
   }
 
+  function handleWorkflowChange(id, nextStage) {
+
+    if (!WORKFLOW_STATUSES.includes(nextStage)) {
+      return
+    }
+
+    const booking = bookings.find(
+      (item) => item.id === id
+    )
+
+    if (!booking || booking.status === 'Cancelled') {
+      return
+    }
+
+    try {
+      editBooking(id, {
+        workflowStatus: nextStage,
+      })
+
+      setError('')
+
+    } catch (err) {
+
+      setError(
+        err.message || 'Unable to update workflow.'
+      )
+    }
+  }
+
   function handleDelete(id) {
     const confirmed = window.confirm(
       'Are you sure you want to delete this booking? This cannot be undone.'
@@ -207,12 +257,13 @@ export default function Bookings() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
 
       {/* Page heading */}
       <div className="flex flex-wrap items-center justify-between gap-4">
 
         <div>
+
           <h1 className="text-3xl font-semibold tracking-tight">
             Bookings
           </h1>
@@ -220,6 +271,7 @@ export default function Bookings() {
           <p className="mt-2 text-sm text-neutral-400">
             Manage your photography sessions.
           </p>
+
         </div>
 
         <button
@@ -242,33 +294,31 @@ export default function Bookings() {
       </div>
 
       {/* View switcher */}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
 
-        <button
-          onClick={() => setView('cards')}
-          aria-pressed={view === 'cards'}
-          className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
-            view === 'cards'
-              ? 'bg-white text-black'
-              : 'border border-neutral-800 text-neutral-400 hover:bg-neutral-800'
-          }`}
-        >
-          <LayoutGrid size={17} />
-          Cards
-        </button>
+        {views.map((item) => {
 
-        <button
-          onClick={() => setView('calendar')}
-          aria-pressed={view === 'calendar'}
-          className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
-            view === 'calendar'
-              ? 'bg-white text-black'
-              : 'border border-neutral-800 text-neutral-400 hover:bg-neutral-800'
-          }`}
-        >
-          <CalendarDays size={17} />
-          Calendar
-        </button>
+          const Icon = item.icon
+
+          return (
+            <button
+              key={item.id}
+              onClick={() => setView(item.id)}
+              aria-pressed={view === item.id}
+              className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors sm:px-4 ${
+                view === item.id
+                  ? 'bg-white text-black'
+                  : 'border border-neutral-800 text-neutral-400 hover:bg-neutral-800'
+              }`}
+            >
+
+              <Icon size={17} />
+
+              {item.label}
+
+            </button>
+          )
+        })}
 
       </div>
 
@@ -304,6 +354,7 @@ export default function Bookings() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className={filterClass}
           >
+
             <option value="All">All statuses</option>
 
             {BOOKING_STATUSES.map((status) => (
@@ -311,6 +362,7 @@ export default function Bookings() {
                 {status}
               </option>
             ))}
+
           </select>
 
           <select
@@ -319,6 +371,7 @@ export default function Bookings() {
             onChange={(e) => setCategoryFilter(e.target.value)}
             className={filterClass}
           >
+
             <option value="All">All categories</option>
 
             {PHOTOGRAPHY_CATEGORIES.map((category) => (
@@ -326,6 +379,7 @@ export default function Bookings() {
                 {category}
               </option>
             ))}
+
           </select>
 
           {view === 'cards' && (
@@ -335,10 +389,12 @@ export default function Bookings() {
               onChange={(e) => setSortOrder(e.target.value)}
               className={filterClass}
             >
+
               <option value="newest">Recently added</option>
               <option value="oldest">Oldest added</option>
               <option value="upcoming">Session date</option>
               <option value="highest">Highest value</option>
+
             </select>
           )}
 
@@ -347,10 +403,16 @@ export default function Bookings() {
       </div>
 
       {/* Results count */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
 
         <p className="text-sm text-neutral-500">
-          Showing {filteredBookings.length} of {bookings.length} bookings
+          Showing {
+            view === 'cards'
+              ? filteredBookings.length
+              : filteredBookings.filter(
+                  (b) => b.status !== 'Cancelled'
+                ).length
+          } of {bookings.length} bookings
         </p>
 
         <button
@@ -369,6 +431,15 @@ export default function Bookings() {
         >
           {error}
         </p>
+      )}
+
+      {/* Workflow view */}
+      {view === 'workflow' && (
+        <BookingWorkflow
+          bookings={filteredBookings}
+          onMove={handleWorkflowChange}
+          onEdit={handleEdit}
+        />
       )}
 
       {/* Calendar view */}
