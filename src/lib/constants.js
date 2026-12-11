@@ -44,3 +44,28 @@ export const STORAGE_KEYS = {
   EQUIPMENT: 'inertia-studio-equipment',
   SETTINGS: 'inertia-studio-settings',
 }
+
+export const CLIENT_TYPES = [
+  'Individual',
+  'Organisation',
+  'Business',
+]
+
+export const CLIENT_STATUSES = [
+  'Active',
+  'Inactive',
+  'Prospective',
+]
+
+export const CLIENT_SOURCES = [
+  'Instagram',
+  'Facebook',
+  'TikTok',
+  'WhatsApp',
+  'Referral',
+  'Website',
+  'Returning Client',
+  'Direct Contact',
+  'Other',
+]
+
