@@ -1,5 +1,6 @@
 
 import { STORAGE_KEYS } from './constants'
+import { hasLinkedBookings } from './clientBookingService'
 
 export function getClients() {
   const storedClients = localStorage.getItem(
