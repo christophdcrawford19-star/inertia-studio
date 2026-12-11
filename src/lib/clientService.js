@@ -28,14 +28,83 @@ function saveClients(clients) {
   return clients
 }
 
+function normalizePhone(phone) {
+  const digits = String(phone || '')
+    .replace(/\D/g, '')
+
+  return digits.length === 7
+    ? `592${digits}`
+    : digits
+}
+
+function normalizeEmail(email) {
+  return String(email || '')
+    .trim()
+    .toLowerCase()
+}
+
+function normalizeInstagram(instagram) {
+  return String(instagram || '')
+    .trim()
+    .replace(/^@/, '')
+    .toLowerCase()
+}
+
+function validateClient(data, clients, excludeId = null) {
+
+  if (!String(data.name || '').trim()) {
+    throw new Error('Client name is required.')
+  }
+
+  const email = normalizeEmail(data.email)
+  const phone = normalizePhone(data.phone)
+  const instagram = normalizeInstagram(data.instagram)
+
+  const otherClients = clients.filter(
+    (client) => client.id !== excludeId
+  )
+
+  if (
+    email &&
+    otherClients.some(
+      (client) =>
+        normalizeEmail(client.email) === email
+    )
+  ) {
+    throw new Error(
+      'A client with this email address already exists.'
+    )
+  }
+
+  if (
+    phone &&
+    otherClients.some(
+      (client) =>
+        normalizePhone(client.phone) === phone
+    )
+  ) {
+    throw new Error(
+      'A client with this phone number already exists.'
+    )
+  }
+
+  if (
+    instagram &&
+    otherClients.some(
+      (client) =>
+        normalizeInstagram(client.instagram) === instagram
+    )
+  ) {
+    throw new Error(
+      'A client with this Instagram username already exists.'
+    )
+  }
+}
+
 export function createClient(data) {
   const clients = getClients()
 
-  const name = String(data.name || '').trim()
-
-  if (!name) {
-    throw new Error('Client name is required.')
-  }
+  validateClient(data, clients)
 
   const timestamp = new Date().toISOString()
 
@@ -50,7 +119,7 @@ export function createClient(data) {
     source: '',
     notes: '',
     ...data,
-    name,
+    name: String(data.name).trim(),
     id: crypto.randomUUID(),
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -89,22 +158,23 @@ export function updateClient(id, updates) {
     updatedAt: new Date().toISOString(),
   }
 
+  validateClient(
+    updatedClient,
+    clients,
+    id
+  )
+
   updatedClient.name = String(
-    updatedClient.name || ''
+    updatedClient.name
   ).trim()
 
-  if (!updatedClient.name) {
-    throw new Error('Client name is required.')
-  }
-
-  const updatedClients = clients.map(
-    (client) =>
+  saveClients(
+    clients.map((client) =>
       client.id === id
         ? updatedClient
         : client
+    )
   )
-
-  saveClients(updatedClients)
 
   return updatedClient
 }
@@ -112,17 +182,18 @@ export function updateClient(id, updates) {
 export function deleteClient(id) {
   const clients = getClients()
 
-  const updatedClients = clients.filter(
-    (client) => client.id !== id
+  saveClients(
+    clients.filter(
+      (client) => client.id !== id
+    )
   )
-
-  saveClients(updatedClients)
 }
 
 export function searchClients(query) {
   const searchTerm = query.trim().toLowerCase()
 
   return getClients().filter((client) => {
+
     const searchableText = [
       client.name,
       client.contactPerson,
