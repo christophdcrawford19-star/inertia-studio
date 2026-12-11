@@ -46,9 +46,11 @@ export default function BookingForm({
   onClose,
   onSubmit,
   booking = null,
+  defaultDate = '',
 }) {
   const [form, setForm] = useState({
     ...initialForm,
+    date: defaultDate,
     ...(booking || {}),
   })
 

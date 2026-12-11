@@ -8,6 +8,7 @@ import {
   Clock,
   CheckCircle,
   Search,
+  LayoutGrid,
 } from 'lucide-react'
 
 import { useSearchParams } from 'react-router-dom'
@@ -15,6 +16,7 @@ import { useSearchParams } from 'react-router-dom'
 import useBookings from '../hooks/useBookings'
 import BookingForm from '../components/bookings/BookingForm'
 import BookingCard from '../components/bookings/BookingCard'
+import BookingCalendar from '../components/bookings/BookingCalendar'
 
 import {
   BOOKING_STATUSES,
@@ -50,6 +52,7 @@ function SummaryCard({ title, value, icon: Icon }) {
 }
 
 export default function Bookings() {
+
   const {
     bookings,
     addBooking,
@@ -57,7 +60,8 @@ export default function Bookings() {
     removeBooking,
   } = useBookings()
 
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams, setSearchParams] =
+    useSearchParams()
 
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
@@ -66,11 +70,13 @@ export default function Bookings() {
   const [editingBooking, setEditingBooking] = useState(null)
   const [error, setError] = useState('')
 
+  const [view, setView] = useState('cards')
+  const [defaultDate, setDefaultDate] = useState('')
+
   const showForm =
     searchParams.get('action') === 'new' ||
     editingBooking !== null
 
-  // Booking summary statistics
   const stats = [
     {
       title: 'Total Bookings',
@@ -100,7 +106,6 @@ export default function Bookings() {
     },
   ]
 
-  // Search, filtering and sorting
   const filteredBookings = bookings
     .filter((booking) => {
 
@@ -132,7 +137,9 @@ export default function Bookings() {
     .sort((a, b) => {
 
       if (sortOrder === 'upcoming') {
-        return (a.date || '').localeCompare(b.date || '')
+        return (a.date || '').localeCompare(
+          b.date || ''
+        )
       }
 
       if (sortOrder === 'highest') {
@@ -151,13 +158,15 @@ export default function Bookings() {
       )
     })
 
-  function openForm() {
+  function openForm(date = '') {
     setEditingBooking(null)
+    setDefaultDate(date)
     setSearchParams({ action: 'new' })
   }
 
   function closeForm() {
     setEditingBooking(null)
+    setDefaultDate('')
     setSearchParams({}, { replace: true })
   }
 
@@ -214,8 +223,8 @@ export default function Bookings() {
         </div>
 
         <button
-          onClick={openForm}
-          className="flex items-center gap-2 rounded-lg bg-white px-4 py-3 text-sm font-medium text-black transition-colors hover:bg-neutral-200"
+          onClick={() => openForm()}
+          className="flex items-center gap-2 rounded-lg bg-white px-4 py-3 text-sm font-medium text-black hover:bg-neutral-200"
         >
           <Plus size={18} />
           New Booking
@@ -229,6 +238,37 @@ export default function Bookings() {
         {stats.map((stat) => (
           <SummaryCard key={stat.title} {...stat} />
         ))}
+
+      </div>
+
+      {/* View switcher */}
+      <div className="flex items-center gap-2">
+
+        <button
+          onClick={() => setView('cards')}
+          aria-pressed={view === 'cards'}
+          className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
+            view === 'cards'
+              ? 'bg-white text-black'
+              : 'border border-neutral-800 text-neutral-400 hover:bg-neutral-800'
+          }`}
+        >
+          <LayoutGrid size={17} />
+          Cards
+        </button>
+
+        <button
+          onClick={() => setView('calendar')}
+          aria-pressed={view === 'calendar'}
+          className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
+            view === 'calendar'
+              ? 'bg-white text-black'
+              : 'border border-neutral-800 text-neutral-400 hover:bg-neutral-800'
+          }`}
+        >
+          <CalendarDays size={17} />
+          Calendar
+        </button>
 
       </div>
 
@@ -252,7 +292,11 @@ export default function Bookings() {
 
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className={`grid gap-3 ${
+          view === 'cards'
+            ? 'sm:grid-cols-3'
+            : 'sm:grid-cols-2'
+        }`}>
 
           <select
             aria-label="Filter by booking status"
@@ -284,17 +328,19 @@ export default function Bookings() {
             ))}
           </select>
 
-          <select
-            aria-label="Sort bookings"
-            value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value)}
-            className={filterClass}
-          >
-            <option value="newest">Recently added</option>
-            <option value="oldest">Oldest added</option>
-            <option value="upcoming">Session date</option>
-            <option value="highest">Highest value</option>
-          </select>
+          {view === 'cards' && (
+            <select
+              aria-label="Sort bookings"
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+              className={filterClass}
+            >
+              <option value="newest">Recently added</option>
+              <option value="oldest">Oldest added</option>
+              <option value="upcoming">Session date</option>
+              <option value="highest">Highest value</option>
+            </select>
+          )}
 
         </div>
 
@@ -325,81 +371,96 @@ export default function Bookings() {
         </p>
       )}
 
-      {/* Empty booking state */}
-      {bookings.length === 0 && (
-        <div className="flex flex-col items-center rounded-xl border border-dashed border-neutral-800 bg-[#161616] px-6 py-16 text-center">
-
-          <CalendarDays
-            size={40}
-            strokeWidth={1.5}
-            className="mb-4 text-neutral-500"
-          />
-
-          <h2 className="text-lg font-semibold">
-            No bookings yet
-          </h2>
-
-          <p className="mt-2 text-sm text-neutral-500">
-            Create your first photography session.
-          </p>
-
-          <button
-            onClick={openForm}
-            className="mt-6 rounded-lg bg-white px-4 py-3 text-sm font-medium text-black"
-          >
-            Create Booking
-          </button>
-
-        </div>
+      {/* Calendar view */}
+      {view === 'calendar' && (
+        <BookingCalendar
+          bookings={filteredBookings}
+          onEdit={handleEdit}
+          onCreate={openForm}
+        />
       )}
 
-      {/* No search results */}
-      {bookings.length > 0 &&
-        filteredBookings.length === 0 && (
-          <div className="rounded-xl border border-neutral-800 bg-[#161616] p-12 text-center">
+      {/* Card view */}
+      {view === 'cards' && (
+        <>
 
-            <Search
-              size={32}
-              className="mx-auto mb-4 text-neutral-500"
-            />
+          {bookings.length === 0 && (
+            <div className="flex flex-col items-center rounded-xl border border-dashed border-neutral-800 bg-[#161616] px-6 py-16 text-center">
 
-            <h2 className="font-semibold">
-              No matching bookings
-            </h2>
+              <CalendarDays
+                size={40}
+                strokeWidth={1.5}
+                className="mb-4 text-neutral-500"
+              />
 
-            <p className="mt-2 text-sm text-neutral-500">
-              Try changing your search or filters.
-            </p>
+              <h2 className="text-lg font-semibold">
+                No bookings yet
+              </h2>
 
-            <button
-              onClick={resetFilters}
-              className="mt-4 text-sm text-neutral-300 underline"
-            >
-              Clear filters
-            </button>
+              <p className="mt-2 text-sm text-neutral-500">
+                Create your first photography session.
+              </p>
+
+              <button
+                onClick={() => openForm()}
+                className="mt-6 rounded-lg bg-white px-4 py-3 text-sm font-medium text-black"
+              >
+                Create Booking
+              </button>
+
+            </div>
+          )}
+
+          {bookings.length > 0 &&
+            filteredBookings.length === 0 && (
+
+              <div className="rounded-xl border border-neutral-800 bg-[#161616] p-12 text-center">
+
+                <Search
+                  size={32}
+                  className="mx-auto mb-4 text-neutral-500"
+                />
+
+                <h2 className="font-semibold">
+                  No matching bookings
+                </h2>
+
+                <p className="mt-2 text-sm text-neutral-500">
+                  Try changing your search or filters.
+                </p>
+
+                <button
+                  onClick={resetFilters}
+                  className="mt-4 text-sm text-neutral-300 underline"
+                >
+                  Clear filters
+                </button>
+
+              </div>
+          )}
+
+          <div className="grid gap-4 lg:grid-cols-2">
+
+            {filteredBookings.map((booking) => (
+              <BookingCard
+                key={booking.id}
+                booking={booking}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
+            ))}
 
           </div>
+
+        </>
       )}
-
-      {/* Booking cards */}
-      <div className="grid gap-4 lg:grid-cols-2">
-
-        {filteredBookings.map((booking) => (
-          <BookingCard
-            key={booking.id}
-            booking={booking}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
-        ))}
-
-      </div>
 
       {/* Create and edit booking modal */}
       {showForm && (
         <BookingForm
           key={editingBooking?.id || 'new'}
           booking={editingBooking}
+          defaultDate={defaultDate}
           onClose={closeForm}
           onSubmit={handleSave}
         />
