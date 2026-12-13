@@ -1,10 +1,16 @@
 
 import { Camera, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { equipmentGoals } from '../../lib/dashboardData'
+import useEquipment from '../../hooks/useEquipment'
+import { getGoalStats } from '../../lib/financeAnalytics'
 import { formatCurrency } from '../../lib/formatCurrency'
 
 export default function EquipmentGoals() {
+  const { goals } = useEquipment()
+  const equipmentGoals = goals
+    .filter((goal) => !goal.purchased)
+    .slice(0, 3)
+
   return (
     <section className="rounded-xl border border-neutral-800 bg-[#161616] p-5 md:p-6">
 
@@ -25,12 +31,16 @@ export default function EquipmentGoals() {
         Track your next equipment upgrades.
       </p>
 
+      {equipmentGoals.length === 0 && (
+        <p className="mt-6 text-sm text-neutral-500">
+          No active goals. Add the gear you&apos;re saving for.
+        </p>
+      )}
+
       <div className="mt-6 space-y-6">
 
         {equipmentGoals.map((goal) => {
-          const progress = goal.target > 0
-            ? Math.round((goal.saved / goal.target) * 100)
-            : 0
+          const { saved, progress } = getGoalStats(goal)
 
           return (
             <div key={goal.id}>
@@ -42,7 +52,7 @@ export default function EquipmentGoals() {
               <div className="mb-2 mt-2 flex items-center justify-between">
 
                 <span className="text-xs text-neutral-400">
-                  {formatCurrency(goal.saved)} saved
+                  {formatCurrency(saved)} saved
                 </span>
 
                 <span className="text-xs font-medium text-emerald-400">

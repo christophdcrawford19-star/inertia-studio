@@ -181,6 +181,12 @@ export function updateClient(id, updates) {
 }
 
 export function deleteClient(id) {
+  if (hasLinkedBookings(id)) {
+    throw new Error(
+      'This client has linked bookings and cannot be deleted. Set their status to Inactive instead.'
+    )
+  }
+
   const clients = getClients()
 
   saveClients(

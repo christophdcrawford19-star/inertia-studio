@@ -12,14 +12,17 @@ import {
   Legend,
 } from 'recharts'
 
-import { financialData } from '../../lib/dashboardData'
+import useTransactions from '../../hooks/useTransactions'
+import { getMonthlySeries } from '../../lib/financeAnalytics'
 import { formatCurrency } from '../../lib/formatCurrency'
 
 export default function RevenueChart() {
   const [period, setPeriod] = useState('6')
   const [mode, setMode] = useState('overview')
 
-  const data = financialData.slice(-Number(period))
+  const { transactions } = useTransactions()
+
+  const data = getMonthlySeries(transactions, Number(period))
 
   const revenue = data.reduce(
     (total, item) => total + item.revenue, 0
@@ -72,6 +75,7 @@ export default function RevenueChart() {
           >
             <option value="3">Last 3 months</option>
             <option value="6">Last 6 months</option>
+            <option value="12">Last 12 months</option>
           </select>
 
         </div>
@@ -166,7 +170,9 @@ export default function RevenueChart() {
             <YAxis
               stroke="#737373"
               tick={{ fontSize: 11 }}
-              tickFormatter={(value) => `${value / 1000}k`}
+              tickFormatter={(value) =>
+                Math.abs(value) >= 1000 ? `${value / 1000}k` : value
+              }
               axisLine={false}
               tickLine={false}
               width={45}
@@ -225,7 +231,7 @@ export default function RevenueChart() {
       </div>
 
       <p className="mt-3 text-xs text-neutral-500">
-        Sample financial data · GYD
+        Based on the transactions you log in Finances · GYD
       </p>
 
     </section>

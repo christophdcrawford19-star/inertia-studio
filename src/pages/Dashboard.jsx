@@ -5,6 +5,7 @@ import {
   Banknote,
   Clock,
   CalendarDays,
+  TrendingUp,
 } from 'lucide-react'
 
 import { Link } from 'react-router-dom'
@@ -17,6 +18,10 @@ import { getDashboardAnalytics } from '../lib/dashboardAnalytics'
 import QuickActions from '../components/dashboard/QuickActions'
 import UpcomingBookings from '../components/dashboard/UpcomingBookings'
 import EquipmentGoals from '../components/dashboard/EquipmentGoals'
+import RevenueChart from '../components/dashboard/RevenueChart'
+import RecentTransactions from '../components/dashboard/RecentTransactions'
+import useTransactions from '../hooks/useTransactions'
+import { getMonthTotals, getCurrentMonthKey } from '../lib/financeAnalytics'
 import ProductionOverview from '../components/dashboard/ProductionOverview'
 import DeliveryDeadlines from '../components/dashboard/DeliveryDeadlines'
 
@@ -58,7 +63,14 @@ function DashboardStat({
 export default function Dashboard() {
   const { bookings } = useBookings()
 
+  const { transactions } = useTransactions()
+
   const analytics = getDashboardAnalytics(bookings)
+
+  const monthProfit = getMonthTotals(
+    transactions,
+    getCurrentMonthKey()
+  ).profit
 
   const currentDate = new Date().toLocaleDateString(
     'en-GB',
@@ -96,6 +108,13 @@ export default function Dashboard() {
       description: 'Remaining client balances',
       icon: Clock,
       color: 'text-amber-400',
+    },
+    {
+      title: 'Profit This Month',
+      value: formatCurrency(monthProfit),
+      description: 'Logged income minus expenses',
+      icon: TrendingUp,
+      color: monthProfit >= 0 ? 'text-white' : 'text-red-400',
     },
     {
       title: 'Upcoming Sessions',
@@ -141,7 +160,7 @@ export default function Dashboard() {
       </div>
 
       {/* Live booking statistics */}
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
 
         {stats.map((stat) => (
           <DashboardStat
@@ -175,51 +194,20 @@ export default function Dashboard() {
           deadlines={analytics.deliveryDeadlines}
         />
 
-        <div className="min-w-0 space-y-2">
-
-          <EquipmentGoals />
-
-          <p className="text-xs text-neutral-500">
-            Preview data — equipment tracking
-            will be connected in a later phase.
-          </p>
-
-        </div>
+        <EquipmentGoals />
 
       </div>
 
-      {/* Financial module placeholder */}
-      <section className="rounded-xl border border-dashed border-neutral-800 bg-[#161616] p-6">
+      {/* Finances */}
+      <div className="grid gap-5 xl:grid-cols-3">
 
-        <div className="flex items-start gap-4">
-
-          <div className="rounded-lg bg-neutral-800 p-3">
-
-            <Wallet
-              size={22}
-              className="text-neutral-400"
-            />
-
-          </div>
-
-          <div>
-
-            <h2 className="font-semibold">
-              Financial Overview
-            </h2>
-
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-500">
-              Revenue trends, expenses, net profit
-              and recent transactions will appear
-              here once the financial management
-              module is connected.
-            </p>
-
-          </div>
-
+        <div className="min-w-0 xl:col-span-2">
+          <RevenueChart />
         </div>
 
-      </section>
+        <RecentTransactions />
+
+      </div>
 
     </div>
   )

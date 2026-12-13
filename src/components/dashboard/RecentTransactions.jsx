@@ -7,10 +7,13 @@ import {
 } from 'lucide-react'
 
 import { Link } from 'react-router-dom'
-import { recentTransactions } from '../../lib/dashboardData'
+import useTransactions from '../../hooks/useTransactions'
 import { formatCurrency } from '../../lib/formatCurrency'
 
 export default function RecentTransactions() {
+  const { transactions } = useTransactions()
+  const recentTransactions = transactions.slice(0, 5)
+
   return (
     <section className="rounded-xl border border-neutral-800 bg-[#161616] p-5 md:p-6">
 
@@ -33,6 +36,12 @@ export default function RecentTransactions() {
       </p>
 
       {/* Transaction list */}
+      {recentTransactions.length === 0 && (
+        <p className="mt-6 text-sm text-neutral-500">
+          No transactions yet. Log income and expenses in Finances.
+        </p>
+      )}
+
       <div className="mt-6 divide-y divide-neutral-800">
 
         {recentTransactions.map((transaction) => {
@@ -80,7 +89,7 @@ export default function RecentTransactions() {
                 </h3>
 
                 <p className="mt-1 text-xs text-neutral-500">
-                  {transaction.description} · {date}
+                  {transaction.category} · {date}
                 </p>
 
               </div>

@@ -69,3 +69,24 @@ export const CLIENT_SOURCES = [
   'Other',
 ]
 
+
+export const TRANSACTION_TYPES = ['income', 'expense']
+
+export const INCOME_CATEGORIES = [
+  'Booking payment',
+  'Deposit',
+  'Print sales',
+  'Licensing',
+  'Other income',
+]
+
+export const EXPENSE_CATEGORIES = [
+  'Equipment',
+  'Software',
+  'Transportation',
+  'Marketing',
+  'Editing / Outsourcing',
+  'Studio / Props',
+  'Fees & Taxes',
+  'Other expense',
+]

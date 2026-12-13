@@ -8,6 +8,9 @@ import {
 import MainLayout from './layouts/MainLayout'
 import Dashboard from './pages/Dashboard'
 import Clients from './pages/Clients'
+import Finances from './pages/Finances'
+import Equipment from './pages/Equipment'
+import Settings from './pages/Settings'
 
 function Placeholder({ title }) {
   return (
@@ -34,23 +37,19 @@ function App() {
 
           <Route path="bookings" element={<Bookings />} />
 
-          <Route path="clients"
-            element={<Placeholder title="Clients" />} />
+          <Route path="clients" element={<Clients />} />
 
-          <Route path="finances"
-            element={<Placeholder title="Finances" />} />
+          <Route path="finances" element={<Finances />} />
 
           <Route path="pricing"
             element={<Placeholder title="Pricing Calculator" />} />
 
-          <Route path="equipment"
-            element={<Placeholder title="Equipment Investments" />} />
+          <Route path="equipment" element={<Equipment />} />
 
           <Route path="galleries"
             element={<Placeholder title="Galleries" />} />
 
-          <Route path="settings"
-            element={<Placeholder title="Settings" />} />
+          <Route path="settings" element={<Settings />} />
 
           <Route path="*"
             element={<Placeholder title="Page not found" />} />
