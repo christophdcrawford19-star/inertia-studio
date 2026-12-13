@@ -2,7 +2,7 @@
 import {
   Mail,
   Phone,
-  Instagram,
+  Camera as Instagram,
   MapPin,
   User,
   Users,
